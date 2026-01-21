@@ -1802,7 +1802,9 @@ func (p *Plugin) getToken(w http.ResponseWriter, r *http.Request) {
 
 	info, apiErr := p.getGitHubUserInfo(userID)
 	if apiErr != nil {
-		p.client.Log.Error("error occurred while getting the github user info", "UserID", userID, "error", apiErr)
+		if apiErr.ID != apiErrorIDNotConnected {
+			p.client.Log.Error("error occurred while getting the github user info", "UserID", userID, "error", apiErr)
+		}
 		p.writeAPIError(w, &APIErrorResponse{Message: apiErr.Error(), StatusCode: apiErr.StatusCode})
 		return
 	}
